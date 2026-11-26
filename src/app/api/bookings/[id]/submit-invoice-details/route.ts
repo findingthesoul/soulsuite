@@ -13,6 +13,7 @@
 // after finalize succeeds.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { movedToMeetResponse } from "@/lib/meet-move";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { invoiceDetailsSchema } from "@/lib/bookings/invoice-details";
@@ -24,6 +25,9 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
+  // Moved to Meet: Suite must not touch this booking or its calendar event (src/lib/meet-move.ts).
+  const moved = movedToMeetResponse(id);
+  if (moved) return moved;
   const token = request.nextUrl.searchParams.get("token");
   if (!token) return new NextResponse("Missing token.", { status: 400 });
 

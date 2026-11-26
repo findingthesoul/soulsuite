@@ -8,6 +8,7 @@
 // Auth: workspace OWNER/ADMIN that can manage the booking's host, or the host themselves.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { movedToMeetResponse } from "@/lib/meet-move";
 import type Stripe from "stripe";
 import { getCurrentHost } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -26,6 +27,9 @@ export async function POST(
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const { id } = await context.params;
+  // Moved to Meet: Suite must not touch this booking or its calendar event (src/lib/meet-move.ts).
+  const moved = movedToMeetResponse(id);
+  if (moved) return moved;
 
   const access = await authorizeAdminBookingAction(caller, id);
   if (!access.ok) {

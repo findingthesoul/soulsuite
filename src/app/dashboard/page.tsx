@@ -14,6 +14,9 @@ import { PrefetchLink } from "@/components/prefetch-link";
 import { CopyLinkButton, OpenBookingLink } from "@/components/copy-link-button";
 import { ApprovalButtons } from "./bookings/approval-buttons";
 import { visibleToHostWhere } from "@/lib/bookings/visibility";
+import { MEET_ORIGIN, isMeetMoveHost, meetMoveLive, meetMoveMeetSlug } from "@/lib/meet-move";
+import { getMeetMoveApproval, meetMoveCounts } from "@/lib/meet-move-server";
+import { MeetMovePanel } from "./meet-move-panel";
 
 export default async function DashboardPage() {
   const ctx = await getPageContextOrRedirect();
@@ -44,6 +47,12 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted-foreground">{niceDateLong(now)}</p>
         </header>
 
+        {isMeetMoveHost(ctx.host.id) && (
+          <Suspense fallback={null}>
+            <MeetMoveSection host={ctx.host} />
+          </Suspense>
+        )}
+
         <Suspense fallback={null}>
           <ApprovalRequestsSection host={ctx.host} />
         </Suspense>
@@ -67,6 +76,19 @@ export default async function DashboardPage() {
         </Suspense>
       </div>
     </AppShell>
+  );
+}
+
+// The move to Meet (src/lib/meet-move.ts) — only ever rendered for that one host.
+async function MeetMoveSection({ host }: { host: Host }) {
+  const [counts, approval] = await Promise.all([meetMoveCounts(host.id), getMeetMoveApproval(host.authUserId)]);
+  return (
+    <MeetMovePanel
+      counts={counts}
+      approvedAt={approval?.approved_at ?? null}
+      live={meetMoveLive()}
+      meetUrl={`${MEET_ORIGIN}/${meetMoveMeetSlug()}`}
+    />
   );
 }
 

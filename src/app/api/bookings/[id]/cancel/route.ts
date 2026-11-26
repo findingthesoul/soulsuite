@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { movedToMeetResponse } from "@/lib/meet-move";
 import { prisma } from "@/lib/prisma";
 import { calendarFor, isGoogleAuthError } from "@/lib/google/client";
 import { sendEmailAfterResponse, bookingCancellationTemplate, appUrl } from "@/lib/email";
@@ -17,6 +18,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  // Moved to Meet: Suite must not touch this booking or its calendar event (src/lib/meet-move.ts).
+  const moved = movedToMeetResponse(id);
+  if (moved) return moved;
   const booking = await prisma.booking.findUnique({
     where: { id },
     include: { host: true, meetingType: true, project: true },

@@ -5,6 +5,7 @@
 // We support both GET (email click) and POST (programmatic). Idempotent on already-CONFIRMED.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { movedToMeetResponse } from "@/lib/meet-move";
 import { prisma } from "@/lib/prisma";
 import { approvePendingBooking } from "@/lib/bookings/approve";
 import { publicEnv } from "@/lib/env";
@@ -38,10 +39,16 @@ async function handle(request: NextRequest, id: string): Promise<NextResponse> {
 
 export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
+  // Moved to Meet: Suite must not touch this booking or its calendar event (src/lib/meet-move.ts).
+  const moved = movedToMeetResponse(id, { html: true });
+  if (moved) return moved;
   return handle(request, id);
 }
 
 export async function POST(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
+  // Moved to Meet: Suite must not touch this booking or its calendar event (src/lib/meet-move.ts).
+  const moved = movedToMeetResponse(id);
+  if (moved) return moved;
   return handle(request, id);
 }

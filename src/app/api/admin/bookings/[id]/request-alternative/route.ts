@@ -3,6 +3,7 @@
 // comment from the host is included verbatim in the email.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { movedToMeetResponse } from "@/lib/meet-move";
 import { z } from "zod";
 import { getCurrentHost } from "@/lib/auth";
 import { authorizeAdminBookingAction } from "@/lib/bookings/admin-access";
@@ -20,6 +21,9 @@ export async function POST(
   if (!caller) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const { id } = await context.params;
+  // Moved to Meet: Suite must not touch this booking or its calendar event (src/lib/meet-move.ts).
+  const moved = movedToMeetResponse(id);
+  if (moved) return moved;
   const access = await authorizeAdminBookingAction(caller, id);
   if (!access.ok) {
     return NextResponse.json({ error: access.message }, { status: access.status });

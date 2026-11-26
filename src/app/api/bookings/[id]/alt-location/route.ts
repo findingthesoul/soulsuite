@@ -16,6 +16,7 @@
 // "we changed it back" announcement.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { movedToMeetResponse } from "@/lib/meet-move";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentHost } from "@/lib/auth";
@@ -36,6 +37,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  // Moved to Meet: Suite must not touch this booking or its calendar event (src/lib/meet-move.ts).
+  const moved = movedToMeetResponse(id);
+  if (moved) return moved;
   const caller = await getCurrentHost();
   if (!caller) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 

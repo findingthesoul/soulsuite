@@ -6,14 +6,14 @@
 // See src/lib/meet-move.ts.
 
 import { NextResponse, type NextRequest } from "next/server";
-import { MEET_MOVE_SUITE_SLUG, meetMoveLive, meetMoveTarget, movedBookings } from "@/lib/meet-move";
+import { meetMovePathHost, meetMoveTarget, movedBookings } from "@/lib/meet-move";
 
 export const dynamic = "force-dynamic";
 
 function go(request: NextRequest) {
   const path = request.headers.get("x-meet-move-path") ?? "";
-  const first = (path.split("/")[1] ?? "").toLowerCase();
-  if (!meetMoveLive() || first !== MEET_MOVE_SUITE_SLUG) {
+  // Only a path under a host whose move is live (the same test the middleware made).
+  if (!meetMovePathHost(path)) {
     return new NextResponse("Not found", { status: 404 });
   }
   return NextResponse.redirect(meetMoveTarget(path, "", movedBookings()), 307);

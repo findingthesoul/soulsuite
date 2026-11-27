@@ -9,7 +9,6 @@
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import {
-  MEET_MOVE_TEXT_VERSION,
   readMeetMoveApproval,
   type MeetMoveApproval,
   type MeetMoveCounts,
@@ -51,6 +50,7 @@ export async function getMeetMoveApproval(authUserId: string): Promise<MeetMoveA
 export async function saveMeetMoveApproval(
   authUserId: string,
   counts: MeetMoveCounts,
+  textVersion: number,
 ): Promise<{ ok: true; approval: MeetMoveApproval } | { ok: false; message: string }> {
   const svc = createSupabaseServiceClient();
   const { data, error } = await svc.auth.admin.getUserById(authUserId);
@@ -59,7 +59,7 @@ export async function saveMeetMoveApproval(
   if (existing) return { ok: true, approval: existing };
   const approval: MeetMoveApproval = {
     approved_at: new Date().toISOString(),
-    text_version: MEET_MOVE_TEXT_VERSION,
+    text_version: textVersion,
     counts,
   };
   const { error: upErr } = await svc.auth.admin.updateUserById(authUserId, {

@@ -14,7 +14,7 @@ import { PrefetchLink } from "@/components/prefetch-link";
 import { CopyLinkButton, OpenBookingLink } from "@/components/copy-link-button";
 import { ApprovalButtons } from "./bookings/approval-buttons";
 import { visibleToHostWhere } from "@/lib/bookings/visibility";
-import { MEET_ORIGIN, isMeetMoveHost, meetMoveLive, meetMoveMeetSlug } from "@/lib/meet-move";
+import { isMeetMoveHost, meetMoveHostById, meetMoveHostUrl } from "@/lib/meet-move";
 import { getMeetMoveApproval, meetMoveCounts } from "@/lib/meet-move-server";
 import { MeetMovePanel } from "./meet-move-panel";
 
@@ -79,15 +79,18 @@ export default async function DashboardPage() {
   );
 }
 
-// The move to Meet (src/lib/meet-move.ts) — only ever rendered for that one host.
+// The move to Meet (src/lib/meet-move.ts) — only ever rendered for a host who has one.
 async function MeetMoveSection({ host }: { host: Host }) {
+  const move = meetMoveHostById(host.id);
+  if (!move) return null;
   const [counts, approval] = await Promise.all([meetMoveCounts(host.id), getMeetMoveApproval(host.authUserId)]);
   return (
     <MeetMovePanel
       counts={counts}
       approvedAt={approval?.approved_at ?? null}
-      live={meetMoveLive()}
-      meetUrl={`${MEET_ORIGIN}/${meetMoveMeetSlug()}`}
+      live={move.live}
+      historyOnly={move.historyOnly}
+      meetUrl={meetMoveHostUrl(move)}
     />
   );
 }
